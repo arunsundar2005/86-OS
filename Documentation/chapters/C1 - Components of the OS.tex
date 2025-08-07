@@ -1,0 +1,99 @@
+\chapter{Chapter 1: Components of the OS}
+There are multiple components of an OS, they are:
+\begin{enumerate}
+    \item BootLoader
+    \item Kernal
+\end{enumerate}
+\section{Bootloader}
+
+A bootloader is the first code that runs when a computer starts. For x86 systems like the 8086:
+
+\begin{itemize}
+
+\item It starts at memory address 0x7C00
+
+\item It is 512 bytes (max) long
+
+\item The last 2 bytes must be 0x55AA (boot signature)
+
+\item It must be written in real-mode assembly
+\end{itemize}
+
+\subsection{Key jobs for boot loader}
+\begin{enumerate}
+\item Locate the operating system kernel on the disk
+\item Load the kernel into the computer's memory
+\item Start running the kernel code
+\end{enumerate}
+
+
+
+\section{Kernal}
+Kernal is a progrma that exists on the system, through the operating systems. The kernal acts as an intermidiater to the user activities and the underlying hardware as depicted in figure \ref{fig:kernel}.
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.5\linewidth]{images/kernel.png}
+	\caption{The role of a kernal in a OS}
+	\label{fig:kernel}
+\end{figure}
+
+\subsection{Kernel Jobs \& Responsibilities}
+
+The operating system kernel is responsible for managing the following key components:
+
+\begin{enumerate}
+    \item \textbf{CPU Management} \\
+    The kernel manages CPU usage through context switching, interrupt handling, and process execution. It ensures fair and efficient utilization of CPU resources among all running processes.
+
+    \item \textbf{Read/Write I/O Device Management} \\
+    The kernel controls communication with input/output devices through drivers. It handles buffering, queuing, and device-specific operations while abstracting hardware complexity from user applications.
+
+    \item \textbf{Scheduling} \\
+    The kernel schedules processes and threads based on priority, fairness, and performance goals using algorithms like Round Robin, Priority Scheduling, or Multilevel Queues. It decides the execution order and timing for all tasks.
+
+    \item \textbf{Memory Management} \\
+    It allocates and deallocates memory space as needed by processes. The kernel uses techniques like paging, segmentation, and virtual memory to ensure efficient and safe use of physical memory.
+
+    \item \textbf{Security Management} \\
+    The kernel enforces access controls, authentication, and permissions to protect system resources. It isolates processes to prevent malicious or accidental interference and ensures secure system operation.
+\end{enumerate}
+
+
+\subsection{Types of Kernels}
+
+\begin{enumerate}
+    \item \textbf{Monolithic Kernel} \\
+    A monolithic kernel is a single large process running entirely in a single address space. It provides all essential services such as process management, memory management, file systems, and device drivers in one large block of code running in kernel space.
+
+    \item \textbf{Microkernel} \\
+    A microkernel contains only the minimal necessary components, such as communication between processes and basic hardware abstraction. Other services like device drivers, file systems, and networking are moved to user space for improved modularity and security.
+
+    \item \textbf{Exokernel} \\
+    Exokernels provide minimal abstractions and expose as much of the hardware as possible to applications. They allow applications to control hardware resources directly, promoting flexibility and performance but requiring more responsibility from the application side.
+
+    \item \textbf{Nano Kernel} \\
+    A nano kernel provides only the most primitive functions such as hardware abstraction and low-level context switching. It is even smaller than a microkernel and relies heavily on user-level services for all higher-level OS functions.
+
+    \item \textbf{Hybrid Kernel} \\
+    A hybrid kernel combines aspects of monolithic and microkernel architectures. It keeps some core services in kernel space for performance, while modularizing others like in a microkernel to improve maintainability and stability. Examples include Windows NT and Apple's XNU kernel.
+\end{enumerate}
+\subsection{Popular Kernals}
+
+Every Operating system must have it's own kernal, so the immediate thought in any one's head would be what are the kernals used by the operating systems we use everyday?
+
+The answer is:
+
+
+
+\begin{tabular}{ ||c|c|| } 
+
+\hline
+Operating Systems & Kernal Name \\
+\hline \hline
+
+Linux Distributions  & Linux Kernal \\ \hline
+Windows & NT Kernal \\ \hline
+MacOS & XNU Kernal - Abbrevated as \textbf{X} is \textbf{N}ot \textbf{U}nix\\
+\hline
+\end{tabular}
+

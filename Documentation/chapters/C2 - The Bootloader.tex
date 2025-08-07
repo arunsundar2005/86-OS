@@ -1,0 +1,196 @@
+
+\chapter{Chapter 2: The Bootloader}
+The basic version 1 code of the bootloader is given below, and the explanation is given below it.
+
+\section{The bootloader.asm}
+\begin{Verbatim}[fontsize=\small]
+; bootloader.asm
+org 0x7C00               ; BIOS loads boot sector here
+
+mov ah, 0x0E             ; BIOS teletype function
+mov al, 'H'
+int 0x10
+mov al, 'i'
+int 0x10
+
+jmp $
+
+times 510 - ($ - $$) db 0  ; Pad to 510 bytes
+dw 0xAA55                 ; Boot signature
+\end{Verbatim}
+
+
+
+\subsection{Explanation}
+
+\subsubsection{{int 0x10 — BIOS Video Service Interrupt}}
+
+\begin{itemize}
+    \item This is an interrupt provided by the BIOS to handle video display services on real-mode x86 systems.
+    \item BIOS interrupts are like built-in service routines in ROM (firmware).
+    \item  When you call an interrupt like int 0x10, it jumps to a predefined BIOS routine, and what it does depends on the value in the registers, especially AH.
+    \item AH = 0x0E — Teletype Output (TTY Mode)
+This selects function 0x0E of interrupt 0x10, which is called:  \textbf{"Write character in TTY mode"}
+\end{itemize}
+
+
+
+
+
+
+
+
+
+This function:
+
+
+\begin{enumerate}
+    \item Prints a character to the screen
+    \item Moves the cursor forward (like a typewriter)
+    \item Optionally scrolls the screen if needed
+\end{enumerate}
+
+
+\begin{tabular}{ ||c|c|| } 
+
+\hline
+Registers & Purpose \\
+\hline \hline
+
+AH  & Function number — here, 0x0E \\ \hline
+AL & ASCII code of character to print — 'H' \\ \hline
+BH & Page number (typically 0) (optional)\\
+BL & Text color (optional, mostly ignored)\\
+\hline
+\end{tabular}
+
+
+
+
+
+\subsubsection{times 510 - (\$ - \$\$) db 0}
+
+
+
+This line pads the rest of the bootloader with zeros to make the binary exactly 512 bytes, which is required for a valid boot sector.
+\begin{itemize}
+
+
+    \item times: NASM directive that repeats the next instruction a number of times.
+
+    \item 510: We want the first 510 bytes to be code + padding.
+
+    \item (\$ - \$\$): \$ is the current location in the file (i.e., how many bytes we've already written).
+
+    \item \$\$ is the start of the section (i.e., the start of the file).
+
+    \item So (\$ - \$\$) gives us how many bytes we’ve already used.
+
+    \item So 510 - (\$ - \$\$) tells NASM how many bytes of padding we need.
+
+    \item db 0: Write a byte with value 0 for each repetition.
+
+\end{itemize}
+Effectively: fill the remaining space up to 510 bytes with zeroes.
+
+
+
+\subsubsection{dw 0xAA55}
+
+This is the boot signature. It is a magic number required by the BIOS to recognize a valid bootable sector.
+\begin{itemize}
+    \item dw: Define Word (2 bytes).
+
+    \item 0xAA55: The required signature (in little endian, BIOS reads it as 55 AA).
+    \item Without this, BIOS won’t try to load your bootloader.
+
+\end{itemize}
+
+
+\section{Emulating the Bootloader}
+
+After writing the bootloader code in Assembly for the x86 architecture, we proceed to test and emulate it using appropriate tools. This section outlines the complete process, including the choice of emulator, installation steps, bootloader compilation, and execution via QEMU.
+
+\subsection{Choosing the Emulator}
+
+To emulate our bootloader, we selected \textbf{QEMU} (Quick Emulator), a powerful and open-source machine emulator and virtualizer. QEMU is ideal for OS development for several reasons:
+
+\begin{itemize}
+    \item It supports various architectures, including \texttt{i386}, which is suitable for 8086-based systems.
+    \item It allows running raw binary images directly.
+    \item It is cross-platform and actively maintained.
+    \item It integrates well with various development environments.
+\end{itemize}
+
+\subsection{Installing the Required Tools}
+
+We need the following tools installed:
+
+\begin{enumerate}
+    \item \textbf{NASM} (Netwide Assembler) – for assembling the bootloader.
+    \item \textbf{QEMU} – for emulating the bootloader image.
+    \item Optionally, \textbf{MSYS2 with MinGW} – provides a Unix-like environment on Windows and includes QEMU in its package repositories.
+\end{enumerate}
+
+\subsection{Installing NASM}
+
+NASM can be downloaded from \url{https://www.nasm.us}. After installation, ensure the path to \texttt{nasm.exe} is added to the system environment variable \texttt{PATH}.
+
+\subsection{Installing QEMU via MSYS2}
+
+\begin{enumerate}
+    \item Download and install MSYS2 from \url{https://www.msys2.org}.
+    \item Open the \texttt{MSYS2 MinGW 64-bit} terminal.
+    \item Update all packages:
+    \begin{verbatim}
+    pacman -Syu
+    \end{verbatim}
+    \item Install QEMU:
+    \begin{verbatim}
+    pacman -S mingw-w64-x86_64-qemu
+    \end{verbatim}
+    \item Confirm installation:
+    \begin{verbatim}
+    qemu-system-i386 --version
+    \end{verbatim}
+\end{enumerate}
+
+\subsection{Assembling the Bootloader}
+
+The bootloader file (e.g., \texttt{bootloader.asm}) is assembled into a raw binary image using NASM:
+
+\begin{verbatim}
+nasm -f bin bootloader.asm -o bootloader.img
+\end{verbatim}
+
+Note: If you encounter the warning about format detection while running the image in QEMU, explicitly specify the format as \texttt{raw} using \texttt{-drive} (as explained below).
+
+\subsection{Running the Bootloader in QEMU}
+
+To emulate the bootloader using QEMU:
+
+\begin{verbatim}
+qemu-system-i386 -drive format=raw,file=bootloader.img
+\end{verbatim}
+
+\subsection*{Path Considerations}
+
+If using Windows Command Prompt and QEMU is installed via MSYS2, you may need to provide the full path to the executable:
+
+\begin{verbatim}
+"C:\msys64\mingw64\bin\qemu-system-i386.exe" -drive format=raw,file=bootloader.img
+\end{verbatim}
+
+\subsection{Debugging and Output Verification}
+
+Once QEMU is launched, it boots directly into your bootloader. The output (e.g., messages printed using BIOS interrupts) appears in the QEMU window. You can:
+
+\begin{itemize}
+    \item Verify correct bootloader loading by checking the screen for expected output.
+    \item Use debugging flags in QEMU (e.g., \texttt{-d int}) for in-depth tracing if needed.
+    \item Observe the behavior of your code and refine as necessary.
+\end{itemize}
+
+
+This emulation environment provides a safe and flexible platform for rapid development and experimentation with low-level boot processes.
+
